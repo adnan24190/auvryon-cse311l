@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auvryon — Intelligent Digital Finance & Programmable Payment Ecosystem</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121933;
+      --panel-2: #182244;
+      --border: #26335e;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --primary: #4f8cff;
+      --primary-hover: #3b76e8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 265px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+    }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.3px; }
+    .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
+    .nav-group-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); padding: 10px 12px 4px; font-weight: 600;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; background: transparent; border: none;
+      color: var(--muted); padding: 10px 12px; border-radius: 9px;
+      cursor: pointer; font-size: 0.9rem; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
+    .nav-btn.active { background: rgba(79, 140, 255, 0.16); color: #fff; border: 1px solid rgba(79, 140, 255, 0.4); }
+    .pill {
+      font-size: 0.7rem; padding: 2px 7px; border-radius: 999px;
+      background: var(--panel-2); color: var(--primary); font-weight: 600;
+    }
+    .main { flex: 1; padding: 24px 28px; max-width: 1280px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; margin-bottom: 22px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .status-strip { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .badge {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--panel);
+    }
+    .badge.ok { border-color: rgba(16, 185, 129, 0.45); color: var(--accent); }
+    .badge.warn { border-color: rgba(245, 158, 11, 0.45); color: var(--warn); }
+    .badge.danger { border-color: rgba(239, 68, 68, 0.55); color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .card p.sub { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; }
+    .stat-val { font-size: 1.75rem; font-weight: 700; margin: 6px 0; }
+    .stat-meta { font-size: 0.8rem; color: var(--muted); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 9px 15px;
+      border-radius: 8px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+      transition: 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn.success { background: var(--accent); color: #052e16; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.sm { padding: 6px 10px; font-size: 0.78rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.88rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .progress { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .safe-banner {
+      display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger);
+      color: #fecaca; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px;
+      font-size: 0.88rem; font-weight: 500;
+    }
+    .safe-banner.show { display: flex; justify-content: space-between; align-items: center; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--panel-2);
+      border: 1px solid var(--primary); color: #fff; padding: 12px 16px;
+      border-radius: 10px; box-shadow: var(--shadow); font-size: 0.86rem;
+      opacity: 0; pointer-events: none; transition: 0.2s ease; z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+    .qr-box {
+      width: 150px; height: 150px; margin: 12px auto; padding: 10px;
+      background: #fff; border-radius: 10px; display: grid;
+      grid-template-columns: repeat(7, 1fr); gap: 2px;
+    }
+    .qr-cell { background: #0b1020; border-radius: 1px; }
+    .qr-cell.w { background: #fff; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; place-items: center; z-index: 1000; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; max-width: 440px; width: 100%; padding: 20px;
+    }
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+      .brand, .nav-group-label { display: none; }
+      .nav-btn { width: auto; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">A</div>
+      <div>
+        <h1>Auvryon</h1>
+        <span>CSE311L Digital Finance UI</span>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Core Ledger</div>
+    <button class="nav-btn active" onclick="showTab('dashboard', this)">Dashboard & Wallets <span class="pill">ACID</span></button>
+    <button class="nav-btn" onclick="showTab('transfers', this)">Send, Requests & IOUs</button>
+
+    <div class="nav-group-label">Automation & Planning</div>
+    <button class="nav-btn" onclick="showTab('pockets', this)">Savings Pockets & Rules</button>
+    <button class="nav-btn" onclick="showTab('groups', this)">Group Split & Family <span class="pill" id="pendingBadge">2</span></button>
+
+    <div class="nav-group-label">Commerce & Security</div>
+    <button class="nav-btn" onclick="showTab('merchant', this)">Merchant QR, Invoices & Escrow</button>
+    <button class="nav-btn" onclick="showTab('security', this)">Offline Tokens & Safe Mode</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="pageTitle">Dashboard & Double-Entry Wallets</h2>
+        <span style="font-size:0.82rem;color:var(--muted);">Authenticated as <strong>Adnan Shafi</strong> (@adnan24190) · Primary Account: <code>WLT-BDT-001</code></span>
+      </div>
+      <div class="status-strip">
+        <span class="badge ok">Double-Entry Balanced: Dr = Cr</span>
+        <span class="badge" id="safeStatusBadge">Safe Mode: OFF</span>
+        <button class="btn secondary sm" onclick="resetDemo()">Reset Demo Data</button>
+      </div>
+    </div>
+
+    <div class="safe-banner" id="safeBanner">
+      <span><strong>EMERGENCY SAFE MODE ACTIVE:</strong> All outbound P2P transfers, merchant checkouts, and token minting are frozen.</span>
+      <button class="btn sm danger" onclick="toggleSafeMode()">Disable Safe Mode</button>
+    </div>
+
+    <!-- 1. DASHBOARD & WALLETS -->
+    <section id="tab-dashboard" class="section active">
+      <div class="grid-3">
+        <div class="card">
+          <div class="stat-meta">Primary BDT Wallet (<code>WLT-BDT-001</code>)</div>
+          <div class="stat-val" id="mainBalance">৳ 48,500.00</div>
+          <div class="stat-meta">Available for instant P2P & merchant settlement</div>
+        </div>
+        <div class="card">
+          <div class="stat-meta">Goal Savings Pockets (3 Active)</div>
+          <div class="stat-val" id="pocketTotal">৳ 21,400.00</div>
+          <div class="stat-meta">Protected sub-ledgers with auto-routing rules</div>
+        </div>
+        <div class="card">
+          <div class="stat-meta">Active Escrow Holds</div>
+          <div class="stat-val" id="escrowTotal">৳ 6,500.00</div>
+          <div class="stat-meta">Locked until buyer milestone verification</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <h3>Immutable Double-Entry Transaction Ledger</h3>
+            <p class="sub">Every operation writes balanced Debit and Credit journal entries.</p>
+          </div>
+          <button class="btn sm" onclick="showTab('transfers', document.querySelectorAll('.nav-btn')[1])">+ New Transfer</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Journal ID</th>
+              <th>Type / Module</th>
+              <th>Counterparty</th>
+              <th>Debit / Credit</th>
+              <th>Amount</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. P2P TRANSFERS, REQUESTS & IOUS -->
+    <section id="tab-transfers" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Instant P2P Money Transfer</h3>
+          <p class="sub">Executes an atomic transfer and triggers active auto-routing rules.</p>
+          <form onsubmit="handleSendMoney(event)">
+            <div class="form-group">
+              <label>Recipient Handle or Account</label>
+              <input type="text" id="sendRecipient" value="@tafsir_nsu" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Amount (BDT)</label>
+                <input type="number" id="sendAmount" min="10" step="10" value="1200" required />
+              </div>
+              <div class="form-group">
+                <label>Reference Note</label>
+                <input type="text" id="sendNote" value="CSE311L Lab Printouts" required />
+              </div>
+            </div>
+            <button type="submit" class="btn">Send Money & Generate Receipt</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Informal Debt & IOU Tracker</h3>
+          <p class="sub">Track peer IOUs and settle directly from your primary wallet.</p>
+          <table>
+            <thead>
+              <tr><th>Person</th><th>Reason</th><th>Amount</th><th>Action</th></tr>
+            </thead>
+            <tbody id="iouBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SAVINGS POCKETS, RECURRING & AUTO-RULES -->
+    <section id="tab-pockets" class="section">
+      <div class="grid-3" id="pocketsGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Programmable Money-Routing Rules</h3>
+          <p class="sub">Automatically partition incoming funds or round up outgoing spends.</p>
+          <table>
+            <thead><tr><th>Rule Name</th><th>Trigger</th><th>Allocation</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Grad School Fund</td><td>Incoming Transfer</td><td>10% -> Emergency Pocket</td><td><span class="badge ok">Active</span></td></tr>
+              <tr><td>Hardware Upgrade</td><td>Merchant Spend</td><td>Round-up to ৳100</td><td><span class="badge ok">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Scheduled Recurring Payments</h3>
+          <p class="sub">Automated monthly debits backed by balance pre-checks.</p>
+          <table>
+            <thead><tr><th>Biller</th><th>Cycle</th><th>Amount</th><th>Next Run</th></tr></thead>
+            <tbody>
+              <tr><td>Spotify Family Plan</td><td>Monthly</td><td>৳ 349.00</td><td>Dec 15, 2026</td></tr>
+              <tr><td>Bashundhara Fiber Net</td><td>Monthly</td><td>৳ 1,200.00</td><td>Dec 20, 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GROUP SPLIT-EXPENSES & FAMILY GUARDIAN APPROVALS -->
+    <section id="tab-groups" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Group Expense Splitter — "Sylhet Trip & Lab Team"</h3>
+          <p class="sub">Calculates equal splits across 4 members and posts ledger shares.</p>
+          <form onsubmit="handleSplitBill(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Expense Title</label>
+                <input type="text" id="billTitle" value="Team Dinner at Bashundhara" required />
+              </div>
+              <div class="form-group">
+                <label>Total Bill (BDT)</label>
+                <input type="number" id="billTotal" value="2400" min="40" required />
+              </div>
+            </div>
+            <button type="submit" class="btn">Split Equally (4 Members)</button>
+          </form>
+          <div id="splitResult" style="margin-top:12px;font-size:0.85rem;color:var(--accent);"></div>
+        </div>
+
+        <div class="card">
+          <h3>Family Guardian Approval Queue</h3>
+          <p class="sub">Dependent transactions above ৳1,000 require guardian sign-off.</p>
+          <table>
+            <thead><tr><th>Dependent</th><th>Merchant</th><th>Amount</th><th>Decision</th></tr></thead>
+            <tbody id="guardianBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MERCHANT QR, INVOICES & ESCROW DISPUTES -->
+    <section id="tab-merchant" class="section">
+      <div class="grid-3">
+        <div class="card" style="text-align:center;">
+          <h3>Merchant Dynamic QR Checkout</h3>
+          <p class="sub">Scan or simulate instant POS payment to <strong>Awake Coffee Roasters</strong>.</p>
+          <div class="qr-box" id="qrGrid"></div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">POS Ref: <code>MER-AWAKE-884</code> · ৳ 480.00</div>
+          <button class="btn sm" onclick="simulateQrPay()">Simulate Customer QR Pay (৳480)</button>
+        </div>
+
+        <div class="card">
+          <h3>Itemized Merchant Invoices</h3>
+          <p class="sub">Pay verified B2B/B2C invoices with automatic tax split.</p>
+          <table>
+            <thead><tr><th>Invoice</th><th>Vendor</th><th>Total</th><th>Action</th></tr></thead>
+            <tbody id="invoiceBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Escrow Protection & Disputes</h3>
+          <p class="sub">Release held funds upon delivery or escalate to arbitration.</p>
+          <table>
+            <thead><tr><th>Escrow ID</th><th>Item</th><th>Held</th><th>Action</th></tr></thead>
+            <tbody id="escrowBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OFFLINE PAYMENT TOKENS & SAFE MODE -->
+    <section id="tab-security" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Cryptographic Offline Payment Tokens</h3>
+          <p class="sub">Pre-authorize signed single-use vouchers for zero-internet redemption.</p>
+          <form onsubmit="handleMintToken(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Voucher Amount (BDT)</label>
+                <input type="number" id="tokenAmount" value="500" min="50" max="5000" required />
+              </div>
+              <div class="form-group">
+                <label>Validity Window</label>
+                <select id="tokenExpiry">
+                  <option>24 Hours</option>
+                  <option>72 Hours</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn">Mint Offline Token</button>
+          </form>
+          <table style="margin-top:14px;">
+            <thead><tr><th>Token Code</th><th>Value</th><th>Status</th></tr></thead>
+            <tbody id="tokenBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Emergency Safe Mode & Account Lockdown</h3>
+          <p class="sub">Immediately freezes outbound transfers, QR checkouts, and API keys if a device is lost.</p>
+          <p style="font-size:0.86rem;margin-bottom:14px;color:var(--muted);">
+            Current Security State: <strong id="safeText" style="color:var(--accent);">Normal Operations</strong>
+          </p>
+          <button class="btn danger" id="safeToggleBtn" onclick="toggleSafeMode()">Activate Emergency Safe Mode</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-backdrop" id="receiptModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <h3>Double-Entry Transaction Receipt</h3>
+    <p class="sub">Cryptographically logged in Auvryon MySQL Ledger</p>
+    <div id="receiptDetails" style="font-size:0.88rem;line-height:1.8;margin:12px 0;"></div>
+    <button class="btn" onclick="document.getElementById('receiptModal').classList.remove('open')">Close Receipt</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const initialState = () => ({
+    safeMode: false,
+    mainBalance: 48500,
+    ledger: [
+      { id: 'JRN-9041', type: 'P2P Transfer', party: '@ashraful_k', entry: 'CR', amount: 3500, note: 'Event Stall Share' },
+      { id: 'JRN-9040', type: 'Merchant POS', party: 'Crimson Cup', entry: 'DR', amount: 620, note: 'Coffee & Snacks' },
+      { id: 'JRN-9039', type: 'Auto-Rule 10%', party: 'Emergency Pocket', entry: 'DR', amount: 350, note: 'Automated Sweep' }
+    ],
+    ious: [
+      { id: 1, person: 'Tahsin Rafid', reason: 'Uber Split to NSU', amount: 320, settled: false },
+      { id: 2, person: 'Nafiz Tanjim', reason: 'IC Components (CSE231L)', amount: 450, settled: false }
+    ],
+    pockets: [
+      { id: 1, name: 'Emergency Reserve', saved: 12400, goal: 20000 },
+      { id: 2, name: 'MS Abroad Application', saved: 6000, goal: 15000 },
+      { id: 3, name: 'PC & Audio Gear', saved: 3000, goal: 8000 }
+    ],
+    approvals: [
+      { id: 101, dependent: 'Ayaan (Sibling)', merchant: 'Star Cineplex', amount: 1400, status: 'Pending' },
+      { id: 102, dependent: 'Ayaan (Sibling)', merchant: 'Rokomari Books', amount: 1150, status: 'Pending' }
+    ],
+    invoices: [
+      { id: 'INV-401', vendor: 'Dhaka Sound & Stage', amount: 2500, paid: false },
+      { id: 'INV-402', vendor: 'Pathao Merchant Logistics', amount: 850, paid: false }
+    ],
+    escrows: [
+      { id: 'ESC-77', item: 'Mechanical Keyboard Build', amount: 6500, status: 'Held' }
+    ],
+    tokens: [
+      { code: 'AVR-OFF-8921-X4', amount: 500, status: 'Ready (Offline)' }
+    ]
+  });
+
+  let state = initialState();
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function showTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (btn) btn.classList.add('active');
+    const titles = {
+      dashboard: 'Dashboard & Double-Entry Wallets',
+      transfers: 'P2P Transfers, Payment Requests & IOUs',
+      pockets: 'Savings Pockets, Recurring & Auto-Rules',
+      groups: 'Collaborative Group Split & Family Guardian',
+      merchant: 'Merchant QR Checkout, Invoices & Escrow',
+      security: 'Cryptographic Offline Tokens & Safe Mode'
+    };
+    document.getElementById('pageTitle').textContent = titles[tab];
+  }
+
+  function fmt(n) {
+    return '৳ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function guardSafeMode() {
+    if (state.safeMode) {
+      toast('Blocked: Emergency Safe Mode is currently active.');
+      return true;
+    }
+    return false;
+  }
+
+  function handleSendMoney(e) {
+    e.preventDefault();
+    if (guardSafeMode()) return;
+    const recipient = document.getElementById('sendRecipient').value.trim();
+    const amount = parseFloat(document.getElementById('sendAmount').value);
+    const note = document.getElementById('sendNote').value.trim();
+    if (amount > state.mainBalance) return toast('Insufficient wallet balance.');
+
+    state.mainBalance -= amount;
+    const jid = 'JRN-' + Math.floor(1000 + Math.random() * 9000);
+    state.ledger.unshift({ id: jid, type: 'P2P Transfer', party: recipient, entry: 'DR', amount, note });
+    render();
+    openReceipt(jid, 'P2P Transfer', recipient, amount, note);
+    toast('Sent ' + fmt(amount) + ' to ' + recipient);
+  }
+
+  function settleIou(id) {
+    if (guardSafeMode()) return;
+    const iou = state.ious.find(i => i.id === id);
+    if (!iou || iou.settled) return;
+    if (iou.amount > state.mainBalance) return toast('Insufficient balance.');
+    iou.settled = true;
+    state.mainBalance -= iou.amount;
+    state.ledger.unshift({
+      id: 'JRN-' + Math.floor(1000 + Math.random() * 9000),
+      type: 'IOU Settlement', party: iou.person, entry: 'DR', amount: iou.amount, note: iou.reason
+    });
+    render();
+    toast('Settled IOU with ' + iou.person);
+  }
+
+  function topUpPocket(id) {
+    if (guardSafeMode()) return;
+    const p = state.pockets.find(x => x.id === id);
+    if (!p || state.mainBalance < 500) return toast('Need at least ৳500 in main wallet.');
+    state.mainBalance -= 500;
+    p.saved += 500;
+    state.ledger.unshift({
+      id: 'JRN-' + Math.floor(1000 + Math.random() * 9000),
+      type: 'Pocket Allocation', party: p.name, entry: 'DR', amount: 500, note: 'Goal Top-Up'
+    });
+    render();
+    toast('Allocated ৳500 to ' + p.name);
+  }
+
+  function handleSplitBill(e) {
+    e.preventDefault();
+    const title = document.getElementById('billTitle').value.trim();
+    const total = parseFloat(document.getElementById('billTotal').value);
+    const share = (total / 4).toFixed(2);
+    document.getElementById('splitResult').textContent =
+      `Split created for "${title}": ৳${share} per member across 4 participants (Payment requests dispatched).`;
+    toast('Group bill split into 4 shares of ৳' + share);
+  }
+
+  function decideApproval(id, decision) {
+    const item = state.approvals.find(a => a.id === id);
+    if (!item) return;
+    item.status = decision;
+    if (decision === 'Approved') {
+      state.ledger.unshift({
+        id: 'JRN-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'Guardian Approved', party: item.merchant, entry: 'DR', amount: item.amount, note: item.dependent
+      });
+    }
+    render();
+    toast('Dependent request ' + decision.toLowerCase());
+  }
+
+  function simulateQrPay() {
+    if (guardSafeMode()) return;
+    if (state.mainBalance < 480) return toast('Insufficient balance.');
+    state.mainBalance -= 480;
+    const jid = 'JRN-' + Math.floor(1000 + Math.random() * 9000);
+    state.ledger.unshift({ id: jid, type: 'Merchant QR', party: 'Awake Coffee Roasters', entry: 'DR', amount: 480, note: 'POS Checkout' });
+    render();
+    openReceipt(jid, 'Merchant QR Checkout', 'Awake Coffee Roasters', 480, 'POS Ref: MER-AWAKE-884');
+  }
+
+  function payInvoice(id) {
+    if (guardSafeMode()) return;
+    const inv = state.invoices.find(i => i.id === id);
+    if (!inv || inv.paid || state.mainBalance < inv.amount) return;
+    inv.paid = true;
+    state.mainBalance -= inv.amount;
+    state.ledger.unshift({
+      id: 'JRN-' + Math.floor(1000 + Math.random() * 9000),
+      type: 'Invoice Payment', party: inv.vendor, entry: 'DR', amount: inv.amount, note: inv.id
+    });
+    render();
+    toast('Paid invoice ' + inv.id);
+  }
+
+  function releaseEscrow(id) {
+    const esc = state.escrows.find(e => e.id === id);
+    if (!esc || esc.status !== 'Held') return;
+    esc.status = 'Released';
+    state.ledger.unshift({
+      id: 'JRN-' + Math.floor(1000 + Math.random() * 9000),
+      type: 'Escrow Release', party: esc.item, entry: 'DR', amount: esc.amount, note: esc.id + ' Milestone Verified'
+    });
+    render();
+    toast('Escrow ' + esc.id + ' released to seller');
+  }
+
+  function handleMintToken(e) {
+    e.preventDefault();
+    if (guardSafeMode()) return;
+    const amt = parseFloat(document.getElementById('tokenAmount').value);
+    if (amt > state.mainBalance) return toast('Insufficient balance.');
+    state.mainBalance -= amt;
+    const code = 'AVR-OFF-' + Math.floor(1000 + Math.random() * 9000) + '-Z9';
+    state.tokens.unshift({ code, amount: amt, status: 'Ready (Offline)' });
+    state.ledger.unshift({
+      id: 'JRN-' + Math.floor(1000 + Math.random() * 9000),
+      type: 'Offline Token Mint', party: code, entry: 'DR', amount: amt, note: 'Pre-funded Voucher'
+    });
+    render();
+    toast('Minted offline token ' + code);
+  }
+
+  function toggleSafeMode() {
+    state.safeMode = !state.safeMode;
+    render();
+    toast(state.safeMode ? 'Emergency Safe Mode ENABLED' : 'Safe Mode disabled');
+  }
+
+  function openReceipt(id, type, party, amount, note) {
+    document.getElementById('receiptDetails').innerHTML = `
+      <div><strong>Journal ID:</strong> <code>${id}</code></div>
+      <div><strong>Transaction Type:</strong> ${type}</div>
+      <div><strong>Counterparty:</strong> ${party}</div>
+      <div><strong>Amount:</strong> ${fmt(amount)}</div>
+      <div><strong>Memo:</strong> ${note}</div>
+      <div><strong>Ledger Verification:</strong> Double-Entry ACID Committed</div>
+    `;
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function resetDemo() {
+    state = initialState();
+    render();
+    toast('Demo data reset to initial state');
+  }
+
+  function renderQr() {
+    const pattern = [
+      1,1,1,0,1,1,1,
+      1,0,1,1,1,0,1,
+      1,1,1,0,1,1,1,
+      0,1,0,1,0,1,0,
+      1,1,1,0,1,0,1,
+      1,0,1,1,0,1,1,
+      1,1,1,0,1,1,1
+    ];
+    document.getElementById('qrGrid').innerHTML = pattern
+      .map(v => `<div class="qr-cell ${v ? '' : 'w'}"></div>`).join('');
+  }
+
+  function render() {
+    document.getElementById('mainBalance').textContent = fmt(state.mainBalance);
+    const pTotal = state.pockets.reduce((s, p) => s + p.saved, 0);
+    document.getElementById('pocketTotal').textContent = fmt(pTotal);
+    const eTotal = state.escrows.filter(e => e.status === 'Held').reduce((s, e) => s + e.amount, 0);
+    document.getElementById('escrowTotal').textContent = fmt(eTotal);
+
+    document.getElementById('ledgerBody').innerHTML = state.ledger.map(r => `
+      <tr>
+        <td><code>${r.id}</code></td>
+        <td>${r.type}</td>
+        <td>${r.party}</td>
+        <td><span class="badge ${r.entry === 'CR' ? 'ok' : 'warn'}">${r.entry}</span></td>
+        <td><strong>${fmt(r.amount)}</strong></td>
+        <td><button class="btn secondary sm" onclick="openReceipt('${r.id}','${r.type}','${r.party}',${r.amount},'${r.note}')">View</button></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('iouBody').innerHTML = state.ious.map(i => `
+      <tr>
+        <td>${i.person}</td>
+        <td>${i.reason}</td>
+        <td>${fmt(i.amount)}</td>
+        <td>${i.settled
+          ? '<span class="badge ok">Settled</span>'
+          : `<button class="btn sm" onclick="settleIou(${i.id})">Settle</button>`}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('pocketsGrid').innerHTML = state.pockets.map(p => {
+      const pct = Math.min(100, Math.round((p.saved / p.goal) * 100));
+      return `
+        <div class="card">
+          <h3>${p.name}</h3>
+          <div class="stat-val" style="font-size:1.35rem;">${fmt(p.saved)} <span style="font-size:0.85rem;color:var(--muted);">/ ${fmt(p.goal)}</span></div>
+          <div class="progress"><div style="width:${pct}%"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+            <span class="stat-meta">${pct}% funded</span>
+            <button class="btn sm" onclick="topUpPocket(${p.id})">+ ৳500 Deposit</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const pendingCount = state.approvals.filter(a => a.status === 'Pending').length;
+    document.getElementById('pendingBadge').textContent = pendingCount;
+    document.getElementById('guardianBody').innerHTML = state.approvals.map(a => `
+      <tr>
+        <td>${a.dependent}</td>
+        <td>${a.merchant}</td>
+        <td>${fmt(a.amount)}</td>
+        <td>${a.status === 'Pending'
+          ? `<button class="btn sm success" onclick="decideApproval(${a.id},'Approved')">Approve</button>
+             <button class="btn sm danger" onclick="decideApproval(${a.id},'Rejected')">Reject</button>`
+          : `<span class="badge ${a.status === 'Approved' ? 'ok' : 'danger'}">${a.status}</span>`}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('invoiceBody').innerHTML = state.invoices.map(inv => `
+      <tr>
+        <td><code>${inv.id}</code></td>
+        <td>${inv.vendor}</td>
+        <td>${fmt(inv.amount)}</td>
+        <td>${inv.paid
+          ? '<span class="badge ok">Paid</span>'
+          : `<button class="btn sm" onclick="payInvoice('${inv.id}')">Pay</button>`}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('escrowBody').innerHTML = state.escrows.map(esc => `
+      <tr>
+        <td><code>${esc.id}</code></td>
+        <td>${esc.item}</td>
+        <td>${fmt(esc.amount)}</td>
+        <td>${esc.status === 'Held'
+          ? `<button class="btn sm success" onclick="releaseEscrow('${esc.id}')">Release</button>`
+          : '<span class="badge ok">Released</span>'}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('tokenBody').innerHTML = state.tokens.map(t => `
+      <tr>
+        <td><code>${t.code}</code></td>
+        <td>${fmt(t.amount)}</td>
+        <td><span class="badge ok">${t.status}</span></td>
+      </tr>
+    `).join('');
+
+    const safeBadge = document.getElementById('safeStatusBadge');
+    const safeBanner = document.getElementById('safeBanner');
+    const safeText = document.getElementById('safeText');
+    const safeBtn = document.getElementById('safeToggleBtn');
+    if (state.safeMode) {
+      safeBadge.textContent = 'Safe Mode: ACTIVE';
+      safeBadge.className = 'badge danger';
+      safeBanner.classList.add('show');
+      safeText.textContent = 'LOCKED (Safe Mode Enabled)';
+      safeText.style.color = 'var(--danger)';
+      safeBtn.textContent = 'Disable Emergency Safe Mode';
+    } else {
+      safeBadge.textContent = 'Safe Mode: OFF';
+      safeBadge.className = 'badge ok';
+      safeBanner.classList.remove('show');
+      safeText.textContent = 'Normal Operations';
+      safeText.style.color = 'var(--accent)';
+      safeBtn.textContent = 'Activate Emergency Safe Mode';
+    }
+  }
+
+  renderQr();
+  render();
+</script>
+</body>
+</html>
